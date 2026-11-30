@@ -29,8 +29,9 @@ the hot side of the valve, the underfloor heating in the house (with a washer an
   Its zone valve: open = water flows through the coil, closed = the hot water branch is grey. A `switch` /
   `input_boolean` / `valve` is toggled with the ON/OFF button; a `binary_sensor` is read-only. The electric heater
   glows while it is on.
-- **Photovoltaics:** panels on the roof, the sun and two horizontal bars with the power of two inverters (each with
-  its own label) and the total below. The sun beams move towards the panels, faster with more power. W, kW and MW
+- **Photovoltaics:** panels on the roof, the sun and two or three horizontal bars with the power of the inverters
+  (each with its own label) and the total below. A third inverter (`pv3`) makes the rows a little closer, the card
+  keeps its size. The sun beams move towards the panels, faster with more power. W, kW and MW
   sensors are all shown in kW.
 - **Grid:** a small power pole with a line to the house and the power in kW (no label). Dashes run to the house
   while importing (red) and back to the pole while exporting (green), faster with more power. `grid_invert: true`
@@ -87,6 +88,7 @@ entities:
   thermostat: climate.house                         # optional
   pv1: sensor.inverter_1_power                      # optional, W or kW
   pv2: sensor.inverter_2_power                      # optional
+  pv3: sensor.inverter_3_power                      # optional
   grid: sensor.grid_power                           # optional, W or kW, + = import, - = export
   consumption: sensor.house_power                   # optional, W or kW; without it: PV + grid - battery charging
   pump: binary_sensor.heating_pump                  # optional; without it the pump follows pump_on
@@ -112,9 +114,11 @@ appliance_done_minutes: 60  # how long the green "finished" check mark shows aft
 battery_invert: false    # true when the battery sensor reports discharging as positive
 pv1_name: Falownik 1     # label of the first inverter (default "Falownik 1" / "Inverter 1")
 pv2_name: Falownik 2
+pv3_name: Falownik 3
 grid_invert: false       # true when the grid sensor reports export as positive
 pv1_max: 10              # kW at which the inverter bar is full (default 10)
 pv2_max: 10
+pv3_max: 10
 pump_on: 40              # °C boiler supply at which the heating pump starts, when no pump entity (default 40)
 pump_hysteresis: 2       # pump stops below pump_on - hysteresis (default 2)
 burning_on: 45           # °C boiler supply from which the boiler is shown as burning, when no burner entity (default 45)

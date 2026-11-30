@@ -44,6 +44,7 @@
     <label>Zawór 4D <input type="range" min="0" max="100" step="1" data-k="valve"><output></output></label>
     <label>Falownik 1 <input type="range" min="0" max="10" step="0.05" data-k="pv1"><output></output></label>
     <label>Falownik 2 <input type="range" min="0" max="10" step="0.05" data-k="pv2"><output></output></label>
+    <label>Falownik 3 <input type="range" min="0" max="10" step="0.05" data-k="pv3"><output></output></label>
     <label>Spaliny <input type="range" min="20" max="300" step="1" data-k="flue"><output></output></label>
     <label>Pompa CO <select id="pump"><option value="">z temperatury</option><option value="on">encja: ON</option><option value="off">encja: OFF</option></select></label>
     <label>Wentylator % <input type="range" min="0" max="100" step="1" data-k="fan"><output></output></label>
@@ -60,6 +61,7 @@
     <label><input type="checkbox" data-k="alarm"> Alarm kotła</label>
     <label><input type="checkbox" data-k="fuel_low"> Mało paliwa</label>
     <label><input type="checkbox" data-k="night"> Tryb nocny (preset sleep)</label>
+    <label><input type="checkbox" id="pv3"> Trzeci falownik</label>
     <label><input type="checkbox" id="dark"> Ciemny motyw</label>
     <label><input type="checkbox" id="wide"> Szeroka karta (układ poziomy)</label>
   </div>
@@ -78,8 +80,9 @@ const ENT = {
   washer: "sensor.pralka_moc", dryer: "sensor.suszarka_stan", ev_power: "sensor.ladowarka_moc",
 };
 const PUMP = "binary_sensor.pompa_co";
+const PV3 = "sensor.falownik_3_moc";
 const S = { boiler_supply: 62.4, boiler_return: 45.6, supply: 48.5, return: 38.9, hotwater: 52, room: 21.2,
-  outdoor: -3, valve: 35, hotwater_valve: true, heater: false, setpoint: 21.5, pv1: 2.4, pv2: 1.1, weather: "partlycloudy", grid: 1.2,
+  outdoor: -3, valve: 35, hotwater_valve: true, heater: false, setpoint: 21.5, pv1: 2.4, pv2: 1.1, pv3: 3.8, weather: "partlycloudy", grid: 1.2,
   flue: 165, alarm: false, fuel_low: false, night: false, pump: "", fan: 65, burner: "Praca", soc: 85, batt: 1.2, washer: 350, dryer: "Wyłączona", ev: 7.2 };
 
 const toast = (msg) => { const t = document.getElementById("toast"); t.textContent = msg; t.style.opacity = 1;
@@ -96,6 +99,7 @@ function hass() {
       st(ENT.heater, onoff(S.heater)), st(ENT.room, S.room), st(ENT.outdoor, S.outdoor),
       st(ENT.valve, S.valve, { min: 0, max: 100, step: 1 }),
       st(ENT.pv1, S.pv1, { unit_of_measurement: "kW" }), st(ENT.pv2, S.pv2, { unit_of_measurement: "kW" }),
+      st(PV3, S.pv3, { unit_of_measurement: "kW" }),
       st(ENT.grid, S.grid, { unit_of_measurement: "kW" }), st(ENT.flue, S.flue), st(PUMP, S.pump || "off"),
       st(ENT.fan, S.fan, { unit_of_measurement: "%" }), st(ENT.burner, S.burner), st(ENT.alarm, onoff(S.alarm)), st(ENT.fuel_low, onoff(S.fuel_low)),
       st(ENT.battery_soc, S.soc, { unit_of_measurement: "%" }), st(ENT.battery_power, S.batt, { unit_of_measurement: "kW" }),
@@ -135,9 +139,17 @@ document.querySelectorAll("#demo [data-k]").forEach((el) => el.addEventListener(
 // "z temperatury" = no pump entity in the config, otherwise the card follows binary_sensor.pompa_co
 document.getElementById("pump").addEventListener("change", (e) => {
   S.pump = e.target.value;
-  card.setConfig({ ...CFG, entities: S.pump ? { ...ENT, pump: PUMP } : ENT });
-  refresh();
+  configure();
 });
+// the pump entity and the third inverter are optional entities, so they change the config
+function configure() {
+  const entities = { ...ENT };
+  if (S.pump) entities.pump = PUMP;
+  if (document.getElementById("pv3").checked) entities.pv3 = PV3;
+  card.setConfig({ ...CFG, entities });
+  refresh();
+}
+document.getElementById("pv3").addEventListener("change", configure);
 document.getElementById("dark").addEventListener("change", (e) => {
   document.documentElement.dataset.theme = e.target.checked ? "dark" : "light";
 });

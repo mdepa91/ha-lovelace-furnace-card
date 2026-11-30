@@ -2,21 +2,21 @@
 // the hot side of the valve, the underfloor heating in the house and the hot water tank (CWU) with its zone valve and electric heater.
 // Pipes are coloured by temperature. The pump and the fire have no entities: they follow the boiler supply temperature
 // with thresholds from the config.
-const CARD_VERSION = "1.8.0";
+const CARD_VERSION = "1.9.0";
 
 const I18N = {
   pl: {
     title: "Kotłownia", outdoor: "Zewnętrzna", boiler_supply: "zasilanie kotła", boiler_return: "powrót kotła",
     supply: "zasilanie CO", return: "powrót CO", valve: "zawór 4D", pump: "Pompa CO", flue: "spaliny", fan: "wentylator", battery: "magazyn energii", washer: "Pralka", dryer: "Suszarka", ev: "Ładowanie auta", done: "zakończone {m} min temu",
     boiler: "Kocioł CO", burning: "pali się", out: "wygaszony", alarm: "Alarm kotła", fuel_low: "Mało paliwa", night: "Tryb nocny",
-    thermostat: "termostat", hotwater: "CWU", hw_valve_1: "zawór", hw_valve_2: "CWU", heater: "grzałka", pv1: "Falownik 1", pv2: "Falownik 2", pv_total: "razem", grid: "Sieć",
+    thermostat: "termostat", hotwater: "CWU", hw_valve_1: "zawór", hw_valve_2: "CWU", heater: "grzałka", pv1: "Falownik 1", pv2: "Falownik 2", pv3: "Falownik 3", pv_total: "razem", grid: "Sieć",
     no_flow: "brak przepływu",
   },
   en: {
     title: "Boiler room", outdoor: "Outdoor", boiler_supply: "boiler supply", boiler_return: "boiler return",
     supply: "heating supply", return: "heating return", valve: "4-way valve", pump: "Heating pump", flue: "flue gas", fan: "fan", battery: "battery", washer: "Washer", dryer: "Dryer", ev: "EV charging", done: "finished {m} min ago",
     boiler: "Boiler", burning: "burning", out: "out", alarm: "Boiler alarm", fuel_low: "Low fuel", night: "Night mode",
-    thermostat: "thermostat", hotwater: "DHW", hw_valve_1: "DHW", hw_valve_2: "valve", heater: "heater", pv1: "Inverter 1", pv2: "Inverter 2", pv_total: "total", grid: "Grid",
+    thermostat: "thermostat", hotwater: "DHW", hw_valve_1: "DHW", hw_valve_2: "valve", heater: "heater", pv1: "Inverter 1", pv2: "Inverter 2", pv3: "Inverter 3", pv_total: "total", grid: "Grid",
     no_flow: "no flow",
   },
 };
@@ -27,9 +27,9 @@ const EDITOR_I18N = {
     boiler_supply: "Zasilanie kotła", boiler_return: "Powrót kotła", supply: "Zasilanie CO (za zaworem 4D)",
     return: "Powrót CO", hotwater: "Temperatura CWU", hotwater_valve: "Zawór CWU", heater: "Grzałka CWU",
     room: "Temperatura w domu", outdoor: "Temperatura zewnętrzna", grid: "Sieć – moc (+ pobór)", grid_invert: "Odwróć kierunek sieci",
-    weather: "Pogoda (ikona)", pv1: "Falownik 1 – moc", pv2: "Falownik 2 – moc",
-    pv: "Fotowoltaika", pv1_name: "Falownik 1 – podpis", pv2_name: "Falownik 2 – podpis",
-    pv1_max: "Falownik 1 – moc maks. (kW)", pv2_max: "Falownik 2 – moc maks. (kW)", valve: "Zawór 4D – pozycja %",
+    weather: "Pogoda (ikona)", pv1: "Falownik 1 – moc", pv2: "Falownik 2 – moc", pv3: "Falownik 3 – moc",
+    pv: "Fotowoltaika", pv1_name: "Falownik 1 – podpis", pv2_name: "Falownik 2 – podpis", pv3_name: "Falownik 3 – podpis",
+    pv1_max: "Falownik 1 – moc maks. (kW)", pv2_max: "Falownik 2 – moc maks. (kW)", pv3_max: "Falownik 3 – moc maks. (kW)", valve: "Zawór 4D – pozycja %",
     thermostat: "Termostat (temperatura zadana)", pump_on: "Pompa CO włącza się od (°C zasilania kotła)",
     pump_hysteresis: "Histereza pompy (°C)", burning_on: "Pali się od (°C zasilania kotła)",
     burning_hysteresis: "Histereza palenia (°C)", min_temp: "Kolor: minimum (°C)", max_temp: "Kolor: maksimum (°C)",
@@ -52,7 +52,8 @@ const EDITOR_I18N = {
     weather: "Weather (icon)",
     pv1: "Inverter 1 – power", pv2: "Inverter 2 – power", pv: "Photovoltaics", pv1_name: "Inverter 1 – label",
     pv1_max: "Inverter 1 – max power (kW)", pv2_max: "Inverter 2 – max power (kW)",
-    pv2_name: "Inverter 2 – label",
+    pv2_name: "Inverter 2 – label", pv3: "Inverter 3 – power", pv3_name: "Inverter 3 – label",
+    pv3_max: "Inverter 3 – max power (kW)",
     valve: "4-way valve – position %", thermostat: "Thermostat (setpoint)",
     pump_on: "Heating pump starts at (°C boiler supply)", pump_hysteresis: "Pump hysteresis (°C)",
     burning_on: "Burning from (°C boiler supply)", burning_hysteresis: "Burning hysteresis (°C)",
@@ -70,12 +71,12 @@ const EDITOR_I18N = {
   },
 };
 
-const ENTITY_KEYS = ["grid", "weather", "pv1", "pv2", "boiler_supply", "boiler_return", "supply", "return", "hotwater", "hotwater_valve", "heater",
+const ENTITY_KEYS = ["grid", "weather", "pv1", "pv2", "pv3", "boiler_supply", "boiler_return", "supply", "return", "hotwater", "hotwater_valve", "heater",
   "room", "outdoor", "valve", "thermostat", "pump", "flue", "burner", "alarm", "fuel_low", "night", "fan", "battery_soc", "battery_power", "washer", "dryer", "ev_power", "consumption"];
 
 const DEFAULTS = {
   pump_on: 40, pump_hysteresis: 2, burning_on: 45, burning_hysteresis: 2, min_temp: 20, max_temp: 80, valve_step: 5,
-  pv1_max: 10, pv2_max: 10, appliance_power_on: 5, appliance_done_minutes: 60,
+  pv1_max: 10, pv2_max: 10, pv3_max: 10, appliance_power_on: 5, appliance_done_minutes: 60,
 };
 
 const ON_STATES = ["on", "open", "opening"];
@@ -185,7 +186,7 @@ function weatherIcon(cond, night) {
   }
 }
 
-const PV_COLORS = ["#c026d3", "#4f8ff7"];
+const PV_COLORS = ["#c026d3", "#4f8ff7", "#14b8a6"];
 const MINUS = '<circle r="18"/><path d="M-8,0 H8"/>';
 const PLUS = '<circle r="18"/><path d="M-8,0 H8 M0,-8 V8"/>';
 // Material Design Icons (mdi:thermostat, mdi:flash), 24×24
@@ -242,7 +243,25 @@ const LAYOUTS = {
   },
 };
 
-function buildSvg(L) {
+// Inverter gauges above the house (house coordinates): label baseline y, bar below it. The first row cannot go
+// higher (portrait viewBox top is -80); with three rows the bars are thinner and the total sits lower, above the
+// roof apex (y=28).
+function pvRows(three) {
+  const [ys, barDy, barH, divY, totalY] = three ? [[-68, -44, -20], 5, 5, -2, 16] : [[-68, -37], 7, 6, -14, 9];
+  return ys.map((y, i) => `
+    <g id="row-pv${i + 1}" class="click" data-entity="pv${i + 1}">
+      <text id="lbl-pv${i + 1}" x="312" y="${y}" class="lbl"></text>
+      <text id="val-pv${i + 1}" x="476" y="${y}" text-anchor="end" class="val"></text>
+      <rect x="312" y="${y + barDy}" width="164" height="${barH}" rx="${barH / 2}" class="pv-track"/>
+      <rect id="bar-pv${i + 1}" x="312" y="${y + barDy}" width="0" height="${barH}" rx="${barH / 2}" fill="${PV_COLORS[i]}"/>
+    </g>`).join("") + `
+    <g id="pv-total">
+      <rect x="312" y="${divY}" width="164" height="1.5" fill="url(#grad-divider)"/>
+      <text x="394" y="${totalY}" text-anchor="middle"><tspan class="lbl" data-i18n="pv_total"></tspan><tspan id="val-pv-total" class="val big18" dx="8"></tspan></text>
+    </g>`;
+}
+
+function buildSvg(L, pv3) {
   const t = ([x, y]) => `translate(${x},${y})`;
   const P = L.pipes;
   return `
@@ -415,23 +434,9 @@ function buildSvg(L) {
       <g id="pv-rays" stroke-width="2.2" stroke-linecap="round">${SUN_RAYS}</g>
       <circle r="9"/>
     </g>
-    <!-- two horizontal gauges, a faint divider and the total -->
-    <g id="row-pv1" class="click" data-entity="pv1">
-      <text id="lbl-pv1" x="312" y="-68" class="lbl"></text>
-      <text id="val-pv1" x="476" y="-68" text-anchor="end" class="val"></text>
-      <rect x="312" y="-61" width="164" height="6" rx="3" class="pv-track"/>
-      <rect id="bar-pv1" x="312" y="-61" width="0" height="6" rx="3" fill="${PV_COLORS[0]}"/>
-    </g>
-    <g id="row-pv2" class="click" data-entity="pv2">
-      <text id="lbl-pv2" x="312" y="-37" class="lbl"></text>
-      <text id="val-pv2" x="476" y="-37" text-anchor="end" class="val"></text>
-      <rect x="312" y="-30" width="164" height="6" rx="3" class="pv-track"/>
-      <rect id="bar-pv2" x="312" y="-30" width="0" height="6" rx="3" fill="${PV_COLORS[1]}"/>
-    </g>
-    <g id="pv-total">
-      <rect x="312" y="-14" width="164" height="1.5" fill="url(#grad-divider)"/>
-      <text x="394" y="9" text-anchor="middle"><tspan class="lbl" data-i18n="pv_total"></tspan><tspan id="val-pv-total" class="val big18" dx="8"></tspan></text>
-    </g>
+    <!-- two or three horizontal gauges, a faint divider and the total; three rows sit closer and the total moves
+         down towards the roof apex (y=28), so the card keeps its size -->
+${pvRows(pv3)}
   </g>
 
   <!-- power pole with the line to the house; dashes run along the wire (import: to the house, export: to the pole).
@@ -566,7 +571,7 @@ const STYLE = `
   .pv-module.producing { fill: #2563eb; }
   .pv-track { fill: var(--secondary-text-color, #5f6368); fill-opacity: .18; }
   .divider-stop { stop-color: var(--secondary-text-color, #5f6368); }
-  #bar-pv1, #bar-pv2 { transition: width .6s ease; }
+  #bar-pv1, #bar-pv2, #bar-pv3 { transition: width .6s ease; }
   /* sun beams run from the sun to the panels, faster with more PV power */
   .beams path { animation: dash8 1s linear infinite; animation-duration: inherit; }
   @keyframes dash8 { to { stroke-dashoffset: -16; } }
@@ -676,14 +681,14 @@ class FurnaceCard extends HTMLElement {
     for (const k of ["burner_states", "burner_idle_states", "night_presets"])
       if (config[k] !== undefined && !(Array.isArray(config[k]) || typeof config[k] === "string"))
         throw new Error(`${k}: must be a list of states`);
-    for (const k of ["pv1_name", "pv2_name"])
+    for (const k of ["pv1_name", "pv2_name", "pv3_name"])
       if (config[k] !== undefined && typeof config[k] !== "string") throw new Error(`${k}: must be text`);
     for (const k of Object.keys(DEFAULTS))
       if (config[k] !== undefined && !Number.isFinite(Number(config[k]))) throw new Error(`${k}: must be a number`);
     const c = { ...DEFAULTS, ...config, entities: { ...(config.entities || {}) } };
     for (const k of Object.keys(DEFAULTS)) c[k] = Number(c[k]);
     if (c.max_temp <= c.min_temp) throw new Error("max_temp must be greater than min_temp");
-    if (c.pv1_max <= 0 || c.pv2_max <= 0) throw new Error("pv1_max / pv2_max must be greater than 0");
+    for (const k of ["pv1_max", "pv2_max", "pv3_max"]) if (c[k] <= 0) throw new Error(`${k} must be greater than 0`);
     this._config = c;
     this._pumpOn = undefined;
     this._burning = undefined;
@@ -736,7 +741,7 @@ class FurnaceCard extends HTMLElement {
     this._lang = pickLang(this._config, this._hass);
     const t = I18N[this._lang];
     const title = this._config.title ?? t.title;
-    this._root.innerHTML = `<style>${STYLE}</style><ha-card>${title ? `<div class="card-title"></div>` : ""}${buildSvg(LAYOUTS[this._layout])}</ha-card>`;
+    this._root.innerHTML = `<style>${STYLE}</style><ha-card>${title ? `<div class="card-title"></div>` : ""}${buildSvg(LAYOUTS[this._layout], !!this._config.entities.pv3)}</ha-card>`;
     this._root.querySelector("svg").classList.add(this._layout);
     if (title) this._root.querySelector(".card-title").textContent = title;
     this._root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t[el.dataset.i18n]; });
@@ -746,6 +751,7 @@ class FurnaceCard extends HTMLElement {
 
     $("lbl-pv1").textContent = this._config.pv1_name ?? t.pv1;
     $("lbl-pv2").textContent = this._config.pv2_name ?? t.pv2;
+    if ($("lbl-pv3")) $("lbl-pv3").textContent = this._config.pv3_name ?? t.pv3;
 
     const { min_temp: min, max_temp: max } = this._config;
     $("grad-legend").innerHTML = STOPS.map(([f]) =>
@@ -935,24 +941,26 @@ class FurnaceCard extends HTMLElement {
     val("val-return", ret);
     val("val-hotwater", hw, false);
 
-    // photovoltaics: the sun shines while either inverter produces
-    const pv = [this._kw("pv1"), this._kw("pv2")];
+    // photovoltaics: the sun shines while any inverter produces
+    const pvKeys = ["pv1", "pv2", "pv3"].filter((k) => $(`row-${k}`));
+    const pv = pvKeys.map((k) => this._kw(k));
     const producing = pv.some((v) => v > 0.005);
-    $("grp-pv").classList.toggle("hidden", !e.pv1 && !e.pv2);
-    $("pv-panels").classList.toggle("hidden", !e.pv1 && !e.pv2);
-    ["pv1", "pv2"].forEach((k, i) => {
+    const pvCount = pvKeys.filter((k) => e[k]).length;
+    $("grp-pv").classList.toggle("hidden", !pvCount);
+    $("pv-panels").classList.toggle("hidden", !pvCount);
+    pvKeys.forEach((k, i) => {
       $(`row-${k}`).classList.toggle("hidden", !e[k]);
       $(`val-${k}`).textContent = this._fmtKw(pv[i]);
       const f = Number.isFinite(pv[i]) ? Math.min(1, Math.max(0, pv[i] / c[`${k}_max`])) : 0;
       $(`bar-${k}`).setAttribute("width", (164 * f).toFixed(1));
     });
-    // the total only makes sense with both inverters
-    $("pv-total").classList.toggle("hidden", !(e.pv1 && e.pv2));
-    $("val-pv-total").textContent = this._fmtKw(pv.filter(Number.isFinite).reduce((a, b) => a + b, 0));
+    // the total only makes sense with at least two inverters
+    const pvTotal = pv.filter(Number.isFinite).reduce((a, b) => a + b, 0);
+    $("pv-total").classList.toggle("hidden", pvCount < 2);
+    $("val-pv-total").textContent = this._fmtKw(pvTotal);
     $("pv-sun").setAttribute("fill", producing ? "#fbbc04" : OFF);
     $("pv-rays").setAttribute("stroke", producing ? "#fbbc04" : OFF);
     $("pv-beams").style.display = producing ? "" : "none";
-    const pvTotal = pv.filter(Number.isFinite).reduce((a, b) => a + b, 0);
     $("pv-beams").style.animationDuration = `${Math.min(4, Math.max(0.3, 2 / Math.max(pvTotal, 0.01))).toFixed(2)}s`;
     this._root.querySelectorAll(".pv-module").forEach((m) => m.classList.toggle("producing", producing));
 
@@ -1269,7 +1277,7 @@ class FurnaceCardEditor extends HTMLElement {
           ent("hotwater", "sensor"), ent("hotwater_valve", ["switch", "binary_sensor", "input_boolean", "valve"]),
           ent("heater", ["binary_sensor", "switch", "input_boolean"]), ent("room", "sensor"), ent("outdoor", "sensor"),
           ent("valve", ["number", "input_number", "sensor", "cover", "valve"]),
-          ent("thermostat", ["climate", "number", "input_number"]), ent("weather", "weather"), ent("grid", "sensor"), ent("consumption", "sensor"), ent("pv1", "sensor"), ent("pv2", "sensor"),
+          ent("thermostat", ["climate", "number", "input_number"]), ent("weather", "weather"), ent("grid", "sensor"), ent("consumption", "sensor"), ent("pv1", "sensor"), ent("pv2", "sensor"), ent("pv3", "sensor"),
           ent("pump", ["binary_sensor", "switch", "input_boolean"]), ent("flue", "sensor"), { name: "burner", selector: { entity: {} } },
           ent("alarm", ["binary_sensor", "switch", "input_boolean"]), ent("fuel_low", ["binary_sensor", "input_boolean"]),
           ent("night", ["binary_sensor", "switch", "input_boolean"]),
@@ -1280,6 +1288,7 @@ class FurnaceCardEditor extends HTMLElement {
         { name: "grid_invert", selector: { boolean: {} } }, { name: "battery_invert", selector: { boolean: {} } },
         { name: "pv1_name", selector: { text: {} } }, num("pv1_max", 0.1, 1000, 0.1),
         { name: "pv2_name", selector: { text: {} } }, num("pv2_max", 0.1, 1000, 0.1),
+        { name: "pv3_name", selector: { text: {} } }, num("pv3_max", 0.1, 1000, 0.1),
       ] },
       { name: "appliances", type: "expandable", flatten: true, schema: [
         { name: "entities", type: "grid", schema: [{ name: "washer", selector: { entity: {} } }, { name: "dryer", selector: { entity: {} } },
