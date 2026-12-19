@@ -2,7 +2,7 @@
 // the hot side of the valve, the underfloor heating in the house and the hot water tank (CWU) with its zone valve and electric heater.
 // Pipes are coloured by temperature. The pump and the fire have no entities: they follow the boiler supply temperature
 // with thresholds from the config.
-const CARD_VERSION = "1.9.0";
+const CARD_VERSION = "1.10.0";
 
 const I18N = {
   pl: {
@@ -229,7 +229,7 @@ const LAYOUTS = {
     },
     valBoilerSupply: [115, 101], valBoilerReturn: [125, 159], valve: [190, 170],
     valvePill: [190, 220], pump: [264, 170], valSupply: [213, 201], valReturn: [202, 425],
-    hwValve: [300, 288, -90], hwPill: [240, 288], hwLbl: [240, 314], legend: [184, 494], ev: [0, -8],
+    hwValve: [300, 288, -90], hwPill: [240, 288], hwLbl: [240, 314], legend: [184, 494], ev: [0, -2],
   },
   landscape: {
     viewBox: "0 -104 680 560", boiler: [14, -110], house: [174, -20], tank: [174, -20],
@@ -242,6 +242,15 @@ const LAYOUTS = {
     hwValve: [450, 268, -90], hwPill: [390, 268], hwLbl: [390, 294], legend: [330, 444], ev: [10, -22],
   },
 };
+
+// EV charging cable: from the left insulator down the power pole, along the ground to the nose of the car. Pole
+// points are house-local, the car end EV-group-local.
+function evLine(L) {
+  const hx = L.house[0], hy = L.house[1], ex = L.ev[0] + 111, ey = L.ev[1] + 47;
+  const px = hx + 198, gy = hy + 63;
+  return `M${hx + 189.5},${hy + 8.5} Q${px},${hy + 10} ${px},${hy + 16} V${gy - 7} Q${px},${gy} ${px - 7},${gy}`
+    + ` H${ex + 10} Q${ex + 3},${gy} ${ex + 2},${gy - 6} Q${ex + 1.5},${ey + 3} ${ex},${ey}`;
+}
 
 // Inverter gauges above the house (house coordinates): label baseline y, bar below it. The first row cannot go
 // higher (portrait viewBox top is -80); with three rows the bars are thinner and the total sits lower, above the
@@ -288,24 +297,25 @@ function buildSvg(L, pv3) {
     </g>
   </g>
 
-  <!-- EV charging under the outdoor temperature: wallbox, cable with dashes to the car while charging (faster with
-       more power), the power below; a check mark after charging stops -->
+  <!-- EV charging under the outdoor temperature: the car facing the power pole, the power below; a check mark after
+       charging stops. The charging cable (grp-ev-line) runs down the pole and along the ground to the car. -->
   <g id="grp-ev" class="click" data-entity="ev_power" transform="${t(L.ev)}"><title id="title-ev"></title>
-    <rect x="5" y="22" width="13" height="24" rx="2.5" class="box" stroke-width="1.5"/>
-    <circle cx="11.5" cy="28" r="1.8" class="appl-led" id="ev-led"/>
-    <path d="M11.5,46 V53 Q11.5,61 19,59 Q27,57 30,50" class="wire" fill="none"/>
-    <path id="ev-flow" d="M11.5,46 V53 Q11.5,61 19,59 Q27,57 30,50" class="grid-flow idle" fill="none"/>
-    <path d="M30,58 V48 Q30,42 36,41 L49,40 L58,31 Q61,28 66,28 H86 Q90,28 93,31 L101,40 Q110,41 112,47 V58 Z"
-          class="ev-body" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M53,40 L60,32.5 H74 V40 Z M78,32.5 H87 Q89.5,32.5 91,34.5 L96,40 H78 Z" class="glass"/>
-    <path id="ev-bolt" d="${MDI_FLASH}" transform="translate(64,40) scale(.6)" fill="#22c55e"/>
-    <circle cx="45" cy="58" r="6.5" class="ev-wheel"/><circle cx="97" cy="58" r="6.5" class="ev-wheel"/>
-    <circle cx="45" cy="58" r="2.2" class="off-fill"/><circle cx="97" cy="58" r="2.2" class="off-fill"/>
+    <!-- car: CC0 silhouette from SVG Repo (svgrepo.com/svg/8636), unchanged apart from the colours, mirrored to face the pole -->
+    <g transform="translate(112.25,5.4) scale(-.1724,.1724)" stroke-width="8.7" stroke-linejoin="round">
+      <path class="ev-body" d="M51.596,305.781c-0.006-0.321-0.044-0.638-0.044-0.95c0-30.665,24.95-55.607,55.603-55.607 c30.655,0,55.605,24.955,55.605,55.607c0,1.118-0.104,2.208-0.166,3.303c61.037-0.706,127.083-3.647,179.589-6.553 c1.695-29.15,25.876-52.357,55.435-52.357c26.798,0,49.219,19.044,54.457,44.314c38.744-7.546,29.991-24.08,30.597-33.955 c0.649-10.703-14.391-10.703-10.468-21.403c3.928-10.7-0.657-90.584-46.45-101.286c-45.788-10.698-168.131-7.133-211.307,4.995 s-107.942,57.769-117.754,59.2c-9.814,1.425-88.317,28.535-94.858,42.802c-6.546,14.267,6.541,56.348,6.541,56.348 C19.617,302.707,34.374,304.507,51.596,305.781z"/>
+      <path class="ev-wheel" d="M107.155,257.066c-26.377,0-47.752,21.392-47.752,47.757c0,0.505,0.06,0.99,0.076,1.486 c0.793,25.676,21.811,46.266,47.685,46.266c25.23,0,45.845-19.588,47.588-44.374c0.078-1.126,0.172-2.235,0.172-3.386 C154.917,278.458,133.532,257.066,107.155,257.066z"/>
+      <path class="ev-wheel" d="M397.617,257.066c-25.127,0-45.673,19.429-47.568,44.07c-0.084,1.226-0.185,2.444-0.185,3.694 c0,26.377,21.392,47.753,47.753,47.753c26.381,0,47.757-21.38,47.757-47.753c0-3.435-0.377-6.784-1.066-10.015 C439.707,273.253,420.556,257.066,397.617,257.066z"/>
+    </g>
+    <path id="ev-bolt" d="${MDI_FLASH}" transform="translate(62,38) scale(.6)" fill="#22c55e"/>
     <text id="val-ev" x="71" y="81" text-anchor="middle" class="val" font-size="15"></text>
-    <g id="done-ev" class="hidden" transform="translate(108,30)">
+    <g id="done-ev" class="hidden" transform="translate(32,30)">
       <circle r="6.5" fill="#188038" class="done-badge"/>
       <path d="M-3.2,0.2 L-1,2.6 L3.4,-2.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
+  </g>
+  <g id="grp-ev-line">
+    <path d="${evLine(L)}" class="wire" fill="none"/>
+    <path id="ev-flow" d="${evLine(L)}" class="grid-flow idle" fill="none"/>
   </g>
 
   <path id="pipe-boiler-supply" class="pipe" d="${P.boiler_supply}"/>
@@ -615,7 +625,6 @@ const STYLE = `
   @keyframes slosh { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
   .ev-body { fill: color-mix(in srgb, #1a73e8 16%, var(--card-background-color, #fff)); stroke: var(--secondary-text-color, #5f6368); }
   .ev-wheel { fill: #374151; stroke: var(--card-background-color, #fff); stroke-width: 1.5; }
-  #grp-ev.on #ev-led { fill: #22c55e; fill-opacity: 1; }
   .done-badge { stroke: var(--card-background-color, #fff); stroke-width: 1.5; }
   .appl-led { fill: var(--secondary-text-color, #5f6368); fill-opacity: .4; }
   .appl.on .appl-washer { fill: #93c5fd; }
@@ -1012,6 +1021,7 @@ class FurnaceCard extends HTMLElement {
     // EV charging: charging above 50 W; dashes to the car, faster with more power
     const evSt = this._state("ev_power"), ev = this._kw("ev_power"), charging = ev >= 0.05;
     $("grp-ev").classList.toggle("hidden", !e.ev_power);
+    $("grp-ev-line").classList.toggle("hidden", !e.ev_power || !e.grid);
     $("grp-ev").classList.toggle("on", charging);
     $("val-ev").textContent = this._fmtKw(Number.isFinite(ev) ? Math.max(0, ev) : NaN);
     $("val-ev").style.fill = charging ? "#22c55e" : "";

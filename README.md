@@ -45,9 +45,9 @@ the hot side of the valve, the underfloor heating in the house (with a washer an
   green check mark shows for `appliance_done_minutes` (default 60). The card remembers a stop it saw (also after a
   reload, in the browser); otherwise an on/off or text entity counts as stopped at its last change, a power sensor
   only when the card saw it running.
-- **EV charging** (optional, only a power sensor is needed): a car with a wallbox under the outdoor temperature. While
-  charging (from 50 W) the bolt and the wallbox light up and dashes run along the cable, faster with more power; the
-  power is shown below. A green check mark after charging stops, like the appliances. The house consumption is not
+- **EV charging** (optional, only a power sensor is needed): a car under the outdoor temperature with a charging cable
+  running down the power pole and along the ground (the cable needs `grid`). While charging (from 50 W) the bolt lights
+  up and dashes run along the cable, faster with more power; the power is shown below. A green check mark after charging stops, like the appliances. The house consumption is not
   changed: a charger behind the meter is already in the grid and PV numbers.
 - **Weather icon** follows the condition of a `weather` entity (sun, moon at night, clouds, rain, snow, storm, fog,
   wind).
